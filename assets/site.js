@@ -31,7 +31,7 @@ function spot(){if(scrollY<260||!$('.where'))return'';let x=null;
  if(B.dataset.same!==undefined)x=$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>200);
  else $$('main section[id^="sec-"],#bib').forEach(s=>{if(s.getBoundingClientRect().top<140)x=s});
  return x&&x.id?'#'+x.id:''}
-document.addEventListener('click',e=>{const t=e.target.closest('a[data-lang]');if(t)t.href=t.getAttribute('href').split('#')[0].split('?')[0]+(sb&&sb.value?'?q='+encodeURIComponent(sb.value):'')+spot()},true);
+document.addEventListener('click',e=>{const t=e.target.closest('a[data-lang]');if(t)t.href=t.getAttribute('href').split('#')[0].split('?')[0]+spot()},true);
 /* ---- съдържание и текущ раздел ---- */
 function drawer(o){const d=$('#toc');if(!d)return;d.hidden=!o;$('.dim').hidden=!o;if(o){const c=$('#toc a.on');c&&c.scrollIntoView({block:'center'})}}
 const dim=$('.dim');dim&&dim.addEventListener('click',()=>drawer(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer(false);$$('.pop').forEach(p=>p.hidden=true);const f=$('.fnp');if(f)f.hidden=true}});
