@@ -17,11 +17,17 @@ function thread(){const D=window.MSQF_THR,lec=B.dataset.lec;if(made||!D||!lec)re
   n.innerHTML=`<p class="c">${T.thr} · <a href="index.html#ch-${u[2]}">${T.chap}${u[2]}. ${esc(D.ch[u[2]-1])}</a> (${pos[u[0]+'#'+u[1]]}${T.of}${cnt[u[2]]})</p>`+(U[k+1]?`<a class="nx" href="${hr(U[k+1])}"><small>${T.next}</small><b>${U[k+1][3]}</b> ${U[k+1][4]}</a>`:`<span class="nx">${esc(T.end)}</span>`)+(U[k-1]?`<a class="pv" href="${hr(U[k-1])}">${T.prev}: ${U[k-1][3]} ${U[k-1][4]}</a>`:'');
   if(e.tagName==='SECTION'){const c=$$('section[id]',e).find(x=>toc.includes(x.id));c?c.before(n):e.append(n)}
   else{const j=toc.indexOf(u[1]),x=j>=0&&toc[j+1]&&id(toc[j+1]);if(!x)return;(x.tagName==='SECTION'?x:x.closest('p,li,div')||x).before(n)}})}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-expo],[data-thx]');if(!t)return;
+/* изглед “по точки”: “свий” и “развий” за всички точки наведнъж */
+const secs=()=>$$('main .s1,main .s2');
+function bulk(){const s=secs(),n=s.filter(x=>x.classList.contains('open')).length;$$('[data-all="0"]').forEach(b=>b.disabled=!n);$$('[data-all="1"]').forEach(b=>b.disabled=n===s.length)}
+function all(on){const c=secs().filter(x=>x.getBoundingClientRect().top<130).pop(),h=c&&c.querySelector('h2,h3'),y=h&&h.getBoundingClientRect().top;
+ secs().forEach(x=>x.classList.toggle('open',on));if(h)scrollBy(0,h.getBoundingClientRect().top-Math.max(y,104));bulk();dispatchEvent(new Event('scroll'))}
+document.addEventListener('click',e=>{setTimeout(bulk,0);const t=e.target.closest('[data-expo],[data-thx],[data-all]');if(!t)return;
+ if(t.dataset.all!==undefined){all(t.dataset.all==='1');return}
  if(t.dataset.thx!==undefined){$$('details.thc').forEach(d=>d.open=t.dataset.thx==='1');return}
  if(t.dataset.expo===ex)return;
  const a=B.dataset.lec&&$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>72),y=a&&a.getBoundingClientRect().top;
  set(t.dataset.expo);if(a&&a.offsetParent)scrollBy(0,a.getBoundingClientRect().top-y)});
 addEventListener('hashchange',()=>{if(hs()){if(ex!=='them')set('them');go()}});
-if(hs()&&ex!=='them')set('them');else apply();go();
+if(hs()&&ex!=='them')set('them');else apply();go();bulk();addEventListener('hashchange',()=>setTimeout(bulk,60));
 })();

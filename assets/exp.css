@@ -15,4 +15,10 @@ body:not(.them) .by-them,body.them .by-lec{display:none!important}
 body.them .thr{display:block}.thr p.c{margin:0 0 8px;color:var(--mut);text-align:left;hyphens:manual;-webkit-hyphens:manual;font:inherit}.thr .c a{color:var(--ac);text-decoration:none;font-weight:600}
 .thr .nx{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-decoration:none;color:var(--ink);background:var(--card);font-size:14px}.thr .nx small{display:block;font-size:12.5px;color:var(--mut);margin-bottom:2px}.thr .nx b{font-weight:600;color:var(--ac);margin-right:3px}
 .thr .pv{display:block;margin-top:8px;color:var(--mut);text-decoration:none;font-size:13px}
-@media print{.expo,.thr{display:none!important}}
+/* изглед “по точки”: втори ред на лентата със “свий” и “развий”, успоредно на “назад” и “напред” */
+.ctx2{display:none}
+body.outline .ctx{border-radius:8px 8px 0 0;border-bottom:0;padding-bottom:1px}
+body.outline .ctx2{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:1px 5px 5px 51px}
+.ctx2 .vs{flex:1;min-width:0;font:400 12.5px/1.25 var(--ui);color:var(--mut)}
+.ctx .jb,.ctx2 .jb{min-width:62px;text-align:center}
+@media print{.expo,.thr,.ctx2{display:none!important}}
