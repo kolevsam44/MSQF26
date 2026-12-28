@@ -198,6 +198,7 @@ const A=window.MSQF_AUTHOR||{};if(A.name)$$('[data-author]').forEach(x=>{x.inner
 let last=0;async function upd(){if(!/^https?:$/.test(location.protocol)||Date.now()-last<20000)return;last=Date.now();try{const r=await fetch('build.json?_='+Date.now().toString(36),{cache:'no-store'});if(!r.ok)return;const b=(await r.json()).build,c=$('meta[name=site-build]').content;const u=new URL(location.href);if(b&&b!==c&&u.searchParams.get('v')!==b){u.searchParams.set('v',b);pass(PAGE,{...spot(),...sps(1)});SS.s('hr','1');location.replace(u.href)}}catch(_){}}
 addEventListener('pageshow',upd);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
 /* връщане от друга страница (кеш на браузъра): изгледът е последният избран */
+addEventListener('pagehide',()=>$$('input.sb').forEach(i=>i.defaultValue=i.value)); // Safari изпразва полетата с autocomplete=off при връщане от кеша
 addEventListener('pageshow',e=>{if(!e.persisted)return;SS.d('at');for(const k of['theme','fs','mode'])st[k]=k==='fs'?+(LS.g(k)||17):LS.g(k)||st[k];st.ed=!EN&&LS.g('ed')==='1';hist();apply();sync()});
 addEventListener('hashchange',()=>{const i=decodeURIComponent(location.hash.slice(1));reveal(i);if(i&&B.classList.contains('outline'))put({i,d:4})});
 (OP[PAGE]||[]).forEach(i=>{const x=document.getElementById(i);x&&x.matches('.s1,.s2')&&x.classList.add('open')});let ret=null;{const s=history.state;if(s&&s.o){if(!at)ret=s.o;if(at||s.sp!==2)state({o:undefined})}}
