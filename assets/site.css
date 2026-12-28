@@ -1,4 +1,4 @@
-/* MSQF26 – изглед по модела на BkPQED web (edit0002) */
+/* MSQF26, експериментален строеж (основният ползва site.css): изглед по модела на BkPQED web */
 :root{--bg:#f3f1ea;--card:#fff;--ink:#1c2326;--mut:#646c70;--line:#d9d5c9;--ac:#235d7a;--acs:#e7eff3;--on:#fff;--yel:#fff3a6;--grn:#3f9a57;--sh:0 1px 2px rgba(40,40,30,.06),0 4px 14px rgba(40,40,30,.05);
 --ui:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;--tx:"STIX Two Text","Times New Roman","Noto Serif",Georgia,serif;--fs:17px;color-scheme:light}
 :root[data-theme=dark]{--bg:#12171a;--card:#1a2024;--ink:#e4e2db;--mut:#9aa4a8;--line:#333c41;--ac:#86bdd6;--acs:#22313a;--on:#0f1518;--yel:#4d4520;--grn:#5fb878;--sh:none;color-scheme:dark}
@@ -25,7 +25,7 @@ a{color:var(--ac);text-decoration-thickness:1px;text-underline-offset:2px}button
 .hn:empty{display:none}.toc a:has(.n:empty){grid-template-columns:1fr}.toc .n:empty{display:none}
 /* текст */
 .card{padding:18px 16px 28px}.card h2,.card h3,.card h4{font-family:var(--ui);line-height:1.28;scroll-margin-top:92px;display:flex;gap:11px;align-items:baseline;text-wrap:balance}.card h2{font-size:1.28em;margin:1.9em 0 .7em;padding-bottom:.4em;border-bottom:1px solid var(--line)}.card h3{font-size:1.07em;margin:1.7em 0 .5em}.card h4{font-size:1em;margin:1.4em 0 .4em}.hn{color:var(--mut);text-decoration:none;font-weight:600;flex:none}.card section.s1:first-of-type>h2{margin-top:1em}
-p{margin:0 0 .72em;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}p,.eq,.th,figure,.bi,li,.pg,.note{scroll-margin-top:96px}.nb{white-space:nowrap}ins.ed{text-decoration:none}.show-ed ins.ed{background:var(--yel);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:2px}rect[data-bgcolor]{fill:transparent!important}.show-ed rect[data-bgcolor]{fill:var(--yel)!important}math [mathbackground]{background:transparent!important}.show-ed .gb{border-left:3px solid var(--grn);padding-left:9px;margin-left:-12px}.only-ed,.show-ed .no-ed{display:none}.show-ed .only-ed{display:block}.show-ed img.only-ed{display:inline}
+p{margin:0 0 .72em;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}p,.eq,.th,figure,.bi,li,.pg,.note{scroll-margin-top:4px}.nb{white-space:nowrap}ins.ed{text-decoration:none}.show-ed ins.ed{background:var(--yel);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:2px}rect[data-bgcolor]{fill:transparent!important}.show-ed rect[data-bgcolor]{fill:var(--yel)!important}math [mathbackground]{background:transparent!important}.gb{border-left:3px solid var(--grn);padding-left:9px;margin-left:-12px}.ntc.gbn{border-left-color:var(--grn)}.only-ed,.show-ed .no-ed{display:none}.show-ed .only-ed{display:block}.show-ed img.only-ed{display:inline}
 .eq{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin:.55em 0 .85em}.eqs{overflow-x:auto;overflow-y:hidden;text-align:center;scrollbar-width:none;padding:3px 0}.eqs::-webkit-scrollbar{display:none}.no{font:400 .95em/1 var(--tx);color:var(--ink);white-space:nowrap}.eq.below{grid-template-columns:1fr}.eq.below .no{justify-self:end;margin-top:3px}.eq.brk{position:relative}.sg{display:table;margin:0 auto;text-align:left}.sg>svg{display:block}.sg>svg+svg,.sg+.sg{margin-top:.42em}.rw{position:relative;margin-bottom:.5em}.rw .no{text-align:right;margin-top:4px}.rw.in .no{position:absolute;right:0;bottom:.3em;margin:0}.eq.last .no{position:absolute;right:0;margin:0}.bx{display:table;margin:0 auto;border:1.5px solid;padding:.4em .45em}.eq.multi .no{display:flex;flex-direction:column;justify-content:space-around;align-self:stretch}.eq.pic .eqs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px}.eq.pic .eqs>*{max-width:100%}mjx-container[jax=SVG]{outline:0;font-size:calc(var(--ms,1)*100%)}mjx-container[jax=SVG][display=true]{margin:0!important}mjx-container>svg,mjx-container>.nb>svg,.sg>svg{max-width:none;overflow:visible}mjx-container.ws{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;scrollbar-width:thin}
 .sld{grid-column:1/-1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px 4px;margin-top:3px}.sld button{width:34px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font:600 14px/1 var(--ui)}.sld input{flex:1;accent-color:var(--ac);height:22px;margin:0}
 .th{margin:1em 0;padding:.75em .85em .2em;border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:4px 9px 9px 4px;background:color-mix(in srgb,var(--acs) 38%,var(--card))}.th-remark,.th-example,.th-exercise{border-left-color:var(--line);background:none}.th-theorem,.th-proposition,.th-corollary,.th-lemma{font-style:normal}.thn,.par{font-family:var(--ui);font-size:.94em}.proof{margin:.4em 0 1em}.qed{float:right;margin-left:.6em}p:has(>.qed){display:flow-root}@media(max-width:480px){figure>.fg,figure>.tk,.card>.fg,section>.fg{margin-left:-12px;margin-right:-12px}figure>.tk{max-width:calc(100% + 24px)}}.qedp{height:1.2em}
@@ -50,3 +50,16 @@ footer{font:400 13px/1.5 var(--ui);color:var(--mut);padding:16px 8px;text-align:
 
 /* скритият MathML за екранните четци не разширява страницата */
 mjx-container mjx-assistive-mml{width:1px!important;height:1px!important}
+
+/* снимки и растерни изображения в лекциите */
+.ph{max-width:100%;height:auto;vertical-align:middle;border-radius:3px}
+figure .ph+.ph{margin-left:2%}
+
+/* изглед “по точки”: лентата е с втори ред (долен край 116), целта на връзка не бива да застава под нея */
+html:has(body.outline){scroll-padding-top:118px}
+
+/* пълноцветни чертежи (спектри) не се обръщат при тъмен фон */
+[data-theme=dark] .tk.kc{filter:none;background:#fff;border-radius:4px;padding:4px 0}
+
+/* печат от браузъра: светли цветове и при избран тъмен фон, без лентата за езика */
+@media print{:root,:root[data-theme=dark]{--bg:#fff;--card:#fff;--ink:#111;--mut:#555;--line:#ccc;--ac:#235d7a;--acs:#eef3f5;--on:#fff;--yel:#fff3a6;--grn:#3f9a57;color-scheme:light}[data-theme=dark] .tk,[data-theme=dark] .pg img{filter:none}.lang{display:none}}

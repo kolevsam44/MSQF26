@@ -1,41 +1,48 @@
-/* MSQF26: менюта, съдържание, режими, формули, бележки, търсене. Работи и при локално отваряне. */
+/* MSQF26, експериментален строеж (основният ползва site.js): менюта, съдържание, режими, формули, бележки, търсене. Работи и при локално отваряне. */
 (()=>{'use strict';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],R=document.documentElement,B=document.body;
 const LS={g(k){try{return localStorage.getItem('msqf26.'+k)}catch(_){return null}},s(k,v){try{localStorage.setItem('msqf26.'+k,v)}catch(_){}}};
 /* ---- надписи ---- */
-const EN=R.lang==='en',T=EN?{outline:'outline',full:'full text',start:'beginning',close:'Close',left:'left',right:'right',scroll:'Scroll the formula',hint:'The search is in the text of all lectures. One can also search by a part of a word.',found:'Places found: ',first:' (the first 150 are shown)',none:'No places found.',author:'Author: '}:{outline:'по точки',full:'пълен текст',start:'начало',close:'Затвори',left:'наляво',right:'надясно',scroll:'Превъртане на формулата',hint:'Търсенето е в текста на всички лекции. Може да се търси и по част от дума.',found:'Намерени места: ',first:' (показани са първите 150)',none:'Няма намерени места.',author:'Автор: '};
+const EN=R.lang==='en',T=EN?{outline:'outline',full:'full text',start:'beginning',close:'Close',left:'left',right:'right',scroll:'Scroll the formula',hint:'The search is in the text of all lectures. One can also search by a part of a word.',hintT:'The search is in the thematic text. One can also search by a part of a word.',two:'Enter at least two characters.',found:'Places found: ',first:' (the first 150 are shown)',none:'No places found.',author:'Author: '}:{outline:'по точки',full:'пълен текст',start:'начало',close:'Затвори',left:'наляво',right:'надясно',scroll:'Превъртане на формулата',hint:'Търсенето е в текста на всички лекции. Може да се търси и по част от дума.',hintT:'Търсенето е в текста по теми. Може да се търси и по част от дума.',two:'Въведете поне два знака.',found:'Намерени места: ',first:' (показани са първите 150)',none:'Няма намерени места.',author:'Автор: '};
 /* ---- изглед ---- */
-const st={theme:LS.g('theme')||'auto',fs:+(LS.g('fs')||17),mode:LS.g('mode')||'full',ed:LS.g('ed')==='1'};
+const st={theme:LS.g('theme')||'auto',fs:+(LS.g('fs')||17),mode:LS.g('mode')||'full',ed:!EN&&LS.g('ed')==='1'};   /* на английски няма редакторски бележки и ключ за тях */
 const mq=matchMedia('(prefers-color-scheme:dark)');
 function apply(){R.dataset.theme=st.theme==='auto'?(mq.matches?'dark':'light'):st.theme;R.style.setProperty('--fs',st.fs+'px');B.classList.toggle('show-ed',st.ed);B.classList.toggle('outline',st.mode==='outline'&&!!$('.s1'));
- $$('[data-set]').forEach(b=>{const[k,v]=b.dataset.set.split(':');b.setAttribute('aria-pressed',String(String(st[k]===true?1:st[k]===false?0:st[k])===v))});where()}
+ $$('[data-set]').forEach(b=>{const[k,v]=b.dataset.set.split(':');b.setAttribute('aria-pressed',String(String(st[k]===true?1:st[k]===false?0:st[k])===v))});acc();where()}
 mq.addEventListener&&mq.addEventListener('change',apply);
+const shut=()=>{$$('.pop').forEach(p=>p.hidden=true);$$('[data-menu]').forEach(b=>b.setAttribute('aria-expanded','false'))};
 document.addEventListener('click',e=>{const t=e.target.closest('button,a,h2,h3');
- if(!e.target.closest('.dd'))$$('.pop').forEach(p=>p.hidden=true);
+ if(!e.target.closest('.dd'))shut();
  if(!t)return;
- if(t.dataset.menu){const p=$('#'+t.dataset.menu),h=p.hidden;$$('.pop').forEach(q=>q.hidden=true);p.hidden=!h;t.setAttribute('aria-expanded',String(h));if(h){const r=p.getBoundingClientRect(),y=t.closest('.bar').getBoundingClientRect().top;if(r.bottom>innerHeight&&y>4)scrollBy({top:Math.min(r.bottom-innerHeight+10,y-3),behavior:'smooth'})}return}
+ if(t.dataset.menu){const p=$('#'+t.dataset.menu),h=p.hidden;shut();p.hidden=!h;t.setAttribute('aria-expanded',String(h));if(h){const r=p.getBoundingClientRect(),y=t.closest('.bar').getBoundingClientRect().top;if(r.bottom>innerHeight&&y>4)scrollBy({top:Math.min(r.bottom-innerHeight+10,y-3),behavior:'smooth'})}return}
  if(t.dataset.set){const[k,v]=t.dataset.set.split(':');st[k]=k==='ed'?v==='1':v;LS.s(k,v);keep(apply);return}
  if(t.dataset.fs){st.fs=Math.max(14,Math.min(24,st.fs+ +t.dataset.fs));LS.s('fs',st.fs);keep(()=>{apply();refit()});return}
  if(t.dataset.toc!==undefined){drawer($('#toc').hidden);return}
  if(t.dataset.go){t.dataset.go==='b'?history.back():history.forward();return}
- if((t.tagName==='H2'||t.tagName==='H3')&&B.classList.contains('outline')&&!e.target.closest('a')){t.parentNode.classList.toggle('open');lazy();return}
+ if((t.tagName==='H2'||t.tagName==='H3')&&B.classList.contains('outline')&&!e.target.closest('a')){fold(t);return}
  if(t.matches('.fn a')){e.preventDefault();note(t.getAttribute('href').slice(1));return}
  if(t.matches('.fnp .x')){$('.fnp').hidden=true;return}
  const h=t.getAttribute&&t.getAttribute('href');if(h&&h[0]==='#'&&h.length>1){drawer(false);reveal(decodeURIComponent(h.slice(1)))}
 });
+/* изглед “по точки”: заглавията на разделите са бутони и за клавиатурата, и за екранните четци */
+function fold(t){t.parentNode.classList.toggle('open');acc();lazy()}
+function acc(){const o=B.classList.contains('outline');$$('main section.s1>h2>span,main section.s2>h3>span').forEach(h=>{if(o){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(h.parentNode.parentNode.classList.contains('open')))}else if(h.hasAttribute('role')){h.removeAttribute('tabindex');h.removeAttribute('role');h.removeAttribute('aria-expanded')}})}
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('h2>span[role=button],h3>span[role=button]')){e.preventDefault();fold(t.parentNode)}});
 function keep(f){const y0=72,a=$$('.card p,.card .eq,.pg').find(x=>x.getBoundingClientRect().bottom>y0),t=a&&a.getBoundingClientRect().top;f();if(a&&a.offsetParent)scrollBy(0,a.getBoundingClientRect().top-t)}
-function reveal(id){const x=document.getElementById(id);if(!x)return;let s=x.closest('section');while(s){s.classList.add('open');s=s.parentElement.closest('section')}}
+function reveal(id){const x=document.getElementById(id);if(!x)return;let s=x.closest('section');while(s){s.classList.add('open');s=s.parentElement.closest('section')}acc()}
 const sb=$('#q');
 /* ---- език: бутонът води до същото място на другия език (същия абзац или същия раздел) ---- */
 function spot(){if(scrollY<260||!$('.where'))return'';let x=null;
- if(B.dataset.same!==undefined)x=$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>200);
- else $$('main section[id^="sec-"],#bib').forEach(s=>{if(s.getBoundingClientRect().top<140)x=s});
+ if(B.dataset.same!==undefined){const b=$('.bar').getBoundingClientRect().bottom+20;x=$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>b)}   /* първият абзац под лентата; целта на връзка застава на 12 точки под нея */
+ if(!x)$$('main section[id^="sec-"],#bib').forEach(s=>{if(s.offsetParent&&s.getBoundingClientRect().top<140)x=s});   /* при свити раздели: същият раздел */
  return x&&x.id?'#'+x.id:''}
 document.addEventListener('click',e=>{const t=e.target.closest('a[data-lang]');if(t)t.href=t.getAttribute('href').split('#')[0].split('?')[0]+spot()},true);
 /* ---- съдържание и текущ раздел ---- */
-function drawer(o){const d=$('#toc');if(!d)return;d.hidden=!o;$('.dim').hidden=!o;if(o){const c=$('#toc a.on');c&&c.scrollIntoView({block:'center'})}}
-const dim=$('.dim');dim&&dim.addEventListener('click',()=>drawer(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer(false);$$('.pop').forEach(p=>p.hidden=true);const f=$('.fnp');if(f)f.hidden=true}});
+function drawer(o){const d=$('#toc');if(!d)return;const w=!d.hidden;d.hidden=!o;$('.dim').hidden=!o;if(o){const c=$('#toc a.on');c&&c.scrollIntoView({block:'center'});$('button',d).focus({preventScroll:true})}else if(w&&d.contains(document.activeElement)||w&&document.activeElement===B)$('.mb').focus({preventScroll:true})}
+const dim=$('.dim');dim&&dim.addEventListener('click',()=>drawer(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('[data-menu][aria-expanded=true]');drawer(false);shut();m&&m.focus();const f=$('.fnp');if(f)f.hidden=true}});
 const heads=$$('section.s1,section.s2,.pg[data-h]');let wl=null;
+const tx=e=>{const c=e.cloneNode(true);$$('mfrac',c).reverse().forEach(f=>{const [a,b]=[...f.children].map(x=>x.textContent.trim());f.replaceWith(a==='1'&&b==='2'?'½':a+'/'+b)});return c.textContent};   // (½, 0), а не (12, 0)
+heads.forEach(s=>{if(s.dataset.h===undefined){const h=$('h2>span,h3>span',s),n=$('.hn',s);if(h&&n)s.dataset.h=(n.textContent?'§\u202f'+n.textContent+' ':'')+tx(h).replace(/[\u2061-\u2064]/g,'').replace(/\s+/g,' ').trim()}});
 function where(){const w=$('.where');if(!w)return;let c=null;for(const s of heads){if(s.getBoundingClientRect().top<120)c=s;else if(!s.matches('.s1'))break}
  const m=st.mode==='outline'?T.outline:T.full,t=c?(c.dataset.h||(($('.hn',c).textContent?'§\u202f'+$('.hn',c).textContent+' ':'')+$('h2>span,h3>span',c).textContent.replace(/\s+/g,' '))):T.start;const k=(w.dataset.p||'')+t;if(k!==wl){w.textContent=k;wl=k}
  const id=c&&c.id;$$('#toc a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}
@@ -53,7 +60,7 @@ function lazy(){if(io)blocks.forEach(b=>{if(!done.has(b)){io.unobserve(b);io.obs
 /* мярка на формулите: при шрифт с високи малки букви (Noto Serif на телефона) формулите се намаляват, за да не са по-едри от текста */
 {const x=document.createElement('span');x.style.cssText='position:absolute;visibility:hidden;height:0;width:100ex';B.append(x);const r=x.getBoundingClientRect().width/100/(parseFloat(getComputedStyle(x).fontSize)||16);x.remove();R.style.setProperty('--ms',r>.46?((1+.45/r)/2).toFixed(3):'1')}
 const ms=p=>'calc(var(--ms,1)*'+p.toFixed(1)+'%)',IT=new WeakMap(),px=(e,k)=>parseFloat(getComputedStyle(e)[k])||0;
-function hook(){const J=MathJax.startup.document.outputJax,P=J.processMath;if(J.msqf)return;J.msqf=1;J.processMath=function(r,n){P.call(this,r,n);try{IT.set(n,scan(r,this.nodeMap))}catch(_){}}}
+function hook(){const J=MathJax.startup.document.outputJax,P=J.processMath;if(J.msqf)return;J.msqf=1;if(window.MSQF_GLYPHS)try{window.MSQF_GLYPHS(J.font)}catch(_){};J.processMath=function(r,n){P.call(this,r,n);try{IT.set(n,scan(r,this.nodeMap))}catch(_){}}}
 /* дървото на MathJax -> редове от знаци: g – изображение; w,h,d – размери (em); a – разстояние отляво, sp – празното място в него; c – клас; D – дълбочина на скобите; m – жълт фон; t – самият знак */
 function scan(root,M){const rows=[];let cur=[],sp=0,ex=0,dp=0,al=0;
  const K=n=>{const c=(n.childNodes||[]).filter(Boolean);return c.length===1&&c[0].kind==='inferredMrow'?K(c[0]):c};
@@ -92,13 +99,15 @@ function lev(r,i){const x=r[i],p=r[i-1],D=3*x.D;if(p.c===4||x.c===5||x.c===6||(x
 function glue(c){const o=IT.get(c)||{};if(o.g)return o;o.g=1;IT.set(c,o);o.a=o.b='';const nx=(n,k)=>{while(!n[k]&&/^(INS|EM|STRONG|B|I)$/.test(n.parentElement.tagName))n=n.parentElement;return n[k]};
  let t=nx(c,'nextSibling'),m;if(t&&t.nodeType===3&&(m=/^(?:[,.;:!?)\]”’…]+[-‑]?|\u00a0?[-‑–—]|\u00a0[^\s\u00a0]{1,9})/.exec(t.data))){o.b=m[0];t.data=t.data.slice(m[0].length)}else if(t&&t.nodeType===1&&t.matches('sup.fn')){o.b=t}
  t=nx(c,'previousSibling');if(t&&t.nodeType===3&&(m=/(?:[(\[“‘]+|(?:^|(?<=\s))[^\s\u00a0]{1,9}\u00a0[(\[“‘]*)$/.exec(t.data))){o.a=m[0];t.data=t.data.slice(0,-m[0].length)}return o}
-function inl(c){const o=glue(c),V=o.v=o.v||$('svg',c);if(!V)return;const nb=(a,v,b)=>{if(!a&&!b)return v;const x=document.createElement('span');x.className='nb';x.append(a,v,b);return x},one=()=>c.replaceChildren(nb(o.a,V,o.b));c.classList.remove('ws');c.style.fontSize='';if(V.parentNode!==c)c.replaceChildren(V);
+function inl(c){const o=glue(c),V=o.v=o.v||$('svg',c);if(!V)return;o.am=o.am||$('mjx-assistive-mml',c);inl1(c,o,V);if(o.am)c.append(o.am)}
+function inl1(c,o,V){const nb=(a,v,b)=>{if(!a&&!b)return v;const x=document.createElement('span');x.className='nb';x.append(a,v,b);return x},one=()=>c.replaceChildren(nb(o.a,V,o.b));c.classList.remove('ws');c.style.fontSize='';if(V.parentNode!==c)c.replaceChildren(V);
  const w=V.getBoundingClientRect().width;if(w<96||!o.rows)return one();let p=c.parentElement;while(p&&/^inline/.test(getComputedStyle(p).display))p=p.parentElement;if(!p||!p.clientWidth)return one();
  const W=p.clientWidth-px(p,'paddingLeft')-px(p,'paddingRight'),fs=w/(V.viewBox.baseVal.width/1e3),r=o.rows[0];const big=()=>{one();if(w>W+1){if(W/w>=.62)c.style.fontSize=ms(W/w*99);else c.classList.add('ws')}};if(o.al||w<=Math.min(.6*W,12*fs))return big();
  const len=(a,b)=>r.slice(a,b).reduce((s,i,k)=>s+(k?i.a:0)+i.w,0);let B=null;for(let L=1;L<=(w<=W?1:12);L++){const q=[0];for(let i=1;i<r.length;i++){const t=lev(r,i);if(t&&t<=L&&(w>W||len(0,i)>1.6&&len(i,r.length)>2.4))q.push(i)}q.push(r.length);const P=q.slice(1).map((e,k)=>r.slice(q[k],e));if(P.length<2&&w<=W)return one();B=P;if(P.every(a=>a.reduce((s,i,k)=>s+(k?i.a:0)+i.w,0)*fs<=W+1))break}
  if(!B||B.length<2)return big();const S=B.map(a=>draw(a,V)),n=S.length-1;S.forEach((s,k)=>{if(k<n)s.style.marginRight=(Math.min(.6,B[k+1][0].a)*1e3*parseFloat(V.getAttribute('width'))/V.viewBox.baseVal.width).toFixed(3)+'ex'});const wide=Math.max(...S.map(s=>s.w*fs));S[0]=nb(o.a,S[0],'');S[n]=nb('',S[n],o.b);c.replaceChildren(...S);if(wide>W+1){if(W/wide>=.62)c.style.fontSize=ms(W/wide*99);else c.classList.add('ws')}}
 /* изведените формули: номерът отдолу -> леко свиване (до 90%) -> няколко реда -> плъзгач */
-function dis(e){const s=$('.eqs',e),c=$('mjx-container',s),no=$('.no',e);if(!c)return;const o=IT.get(c)||{};if(e.rn){no.replaceChildren(...e.rn);e.rn=null}if(no)no.style.bottom='';if(o.v&&o.v.parentNode!==c)c.replaceChildren(o.v);const V=o.v=o.v||$('svg',c);c.style.fontSize='';e.classList.remove('below','brk','last');const z=$('.sld',e);if(z)z.remove();if(!e.clientWidth||!V)return;
+function dis(e){const c=$('.eqs mjx-container',e);if(!c)return;const o=IT.get(c)||{};IT.set(c,o);o.am=o.am||$('mjx-assistive-mml',c);dis1(e);if(o.am)c.append(o.am)}
+function dis1(e){const s=$('.eqs',e),c=$('mjx-container',s),no=$('.no',e);if(!c)return;const o=IT.get(c)||{};if(e.rn){no.replaceChildren(...e.rn);e.rn=null}if(no)no.style.bottom='';if(o.v&&o.v.parentNode!==c)c.replaceChildren(o.v);const V=o.v=o.v||$('svg',c);c.style.fontSize='';e.classList.remove('below','brk','last');const z=$('.sld',e);if(z)z.remove();if(!e.clientWidth||!V)return;
  const w=V.getBoundingClientRect().width,mu=e.classList.contains('multi')&&o.rows&&no.children.length===o.rows.length;if(w<=s.clientWidth+1)return;e.classList.add('below');const A=s.clientWidth;if(w<=A+1&&!mu)return;if(A/w>=.9&&!mu){c.style.fontSize=ms(A/w*99.4);return}
  const em=w/(V.viewBox.baseVal.width/1e3);let best=null;if(o.rows)for(const k of[1,.94,.88,.82,.76,.7,.65,.6]){if(k<.88&&best&&(k<.8||best.m<20))break;const W=A/(em*k)-(o.bo?1:.05),L=o.rows.map(r=>lay(r,W,o.al));if(L.every(Boolean)){const C=L.reduce((t,l)=>t+l.c,0)+(1-k)*75;if(!best||C<best.C)best={k,L,C,m:Math.max(...L.map(l=>l.m))}}}
  if(best){const u=1e3*parseFloat(V.getAttribute('width'))/V.viewBox.baseVal.width,D=(k)=>{const x=document.createElement('div');x.className=k;return x},F=[];let g=null,pd=0;if(mu)e.rn=[...no.children];
@@ -107,16 +116,19 @@ function dis(e){const s=$('.eqs',e),c=$('mjx-container',s),no=$('.no',e);if(!c)r
  c.style.fontSize=ms(88);if(V.getBoundingClientRect().width<=A+1)return;
  const d=document.createElement('div');d.className='sld';d.innerHTML='<button aria-label="'+T.left+'">←</button><input type="range" min="0" max="1000" value="0" aria-label="'+T.scroll+'"><button aria-label="'+T.right+'">→</button>';e.append(d);const r=$('input',d),m=()=>s.scrollWidth-s.clientWidth;s.scrollLeft=0;r.oninput=()=>{s.scrollLeft=m()*r.value/1000};s.onscroll=()=>{r.value=1000*s.scrollLeft/(m()||1)};const[l,g]=$$('button',d);l.onclick=()=>s.scrollBy({left:-160,behavior:'smooth'});g.onclick=()=>s.scrollBy({left:160,behavior:'smooth'})}
 function fit(b){$$('mjx-container',b).forEach(c=>{if(!c.closest('.eqs'))inl(c)});(b.matches('.eq')?[b]:$$('.eq',b)).forEach(dis)}
+addEventListener('beforeprint',()=>{try{if(!(window.MathJax&&MathJax.typeset&&MathJax.startup.document))return;hook();const e=blocks.filter(b=>!done.has(b));e.forEach(b=>done.add(b));if(e.length){MathJax.typeset(e);e.forEach(fit)}}catch(_){}});
 function refit(){blocks.forEach(e=>{if(done.has(e))fit(e)})}let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;clearTimeout(refit.t);refit.t=setTimeout(refit,150)}});
 /* ---- търсене ---- */
-if(sb&&window.MSQF_INDEX){const N=s=>s.toLowerCase().replace(/[\u00ad\u2060]/g,'').replace(/\u2011/g,'-').replace(/ѝ/g,'и').replace(/[’‘]/g,"'").normalize('NFC'),I=window.MSQF_INDEX,L=window.MSQF_LECT,out=$('#out'),cn=$('#cn'),E=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let tm=0;
- I.forEach(x=>x.n=N(x.h+' '+x.t));
- const go=()=>{const w=N(sb.value).split(/\s+/).filter(x=>x.length>1);out.innerHTML='';if(!w.length){cn.textContent=T.hint;return}
+if(sb&&window.MSQF_INDEX){const MA=s=>s.replace(/[\u{1D400}-\u{1D7FF}ℂℍℕℙℚℝℤℬℰℱℋℐℒℳℛℭℌℑℜℨ]/gu,c=>c.normalize('NFKC')),N=s=>MA(s).toLowerCase().replace(/[\u00ad\u2060]/g,'').replace(/\u2011/g,'-').replace(/ѝ/g,'и').replace(/[’‘]/g,"'").normalize('NFD').replace(/([a-z])[\u0300-\u036f]+/g,'$1').normalize('NFC').replace(/[-–—]/g,' ').replace(/[∗⋆＊]/g,'*').replace(/½/g,'1/2'),I=window.MSQF_INDEX,L=window.MSQF_LECT,out=$('#out'),cn=$('#cn'),DI={a:'àáâäãå',c:'çčℂ',e:'èéêëě',i:'ìíîï',n:'ñňℕ',o:'òóôöõ',s:'š',u:'ùúûü',y:'ýÿ',z:'žżℤ',r:'ℝ',q:'ℚ',h:'ℍℋ'},E=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let tm=0;
+ const hint=()=>B.classList.contains('them')||LS.g('expo')==='them'?T.hintT:T.hint;I.forEach(x=>{x.n=N(x.h+' '+x.t)});
+ const go=()=>{const w=N(sb.value).split(/\s+/).filter(x=>x.length>1);out.innerHTML='';if(!w.length){cn.textContent=N(sb.value).trim()?T.two:hint();return}
+  /* един общ израз върху необработения текст: оцветяването не засяга собствените си тагове; буквите се търсят и с диакритични знаци */
+  const rx=new RegExp('('+w.map(y=>[...y].map(c=>/[a-z]/.test(c)?(DI[c]?'['+c+DI[c]+']':c):c==="'"?"['’‘]":c==='*'?'[*∗⋆]':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\u00ad?').replace('1\\u00ad?/\\u00ad?2',m=>'(?:'+m+'|½)')).join('|')+')','gi');
   const r=I.filter(x=>w.every(y=>x.n.includes(y)));cn.textContent=r.length?(T.found+r.length+(r.length>150?T.first:'')):T.none;
-  out.innerHTML=r.slice(0,150).map(x=>{const t=x.t,n=N(t);let p=n.indexOf(w[0]);if(p<0)p=0;const a=Math.max(0,p-70);let s=E((a?'… ':'')+t.slice(a,p+170)+(p+170<t.length?' …':''));w.forEach(y=>{s=s.replace(new RegExp(y.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’‘]"),'gi'),m=>'<mark>'+m+'</mark>')});return '<a class="res" href="'+x.l+'.html#'+x.a+'"><b>'+E(L[x.l])+(x.s?', §\u202f'+x.s:'')+(x.h?' '+E(x.h):'')+'</b>'+s+'</a>'}).join('');
+  out.innerHTML=r.slice(0,150).map(x=>{const t=x.t,n=N(t);let p=n.indexOf(w[0]);if(p<0)p=0;const a=Math.max(0,p-70),c=(a?'… ':'')+t.slice(a,p+170)+(p+170<t.length?' …':''),s=c.split(rx).map((q,i)=>i%2?'<mark>'+E(q)+'</mark>':E(q)).join('');return '<a class="res" href="'+x.l+'.html#'+x.a+'"><b>'+E(L[x.l])+(x.s?', §\u202f'+x.s:'')+(x.h?' '+E(x.h):'')+'</b>'+s+'</a>'}).join('');
   try{history.replaceState(null,'','?q='+encodeURIComponent(sb.value))}catch(_){}};
  sb.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(go,160)});const q=new URLSearchParams(location.search).get('q');if(q)sb.value=q;go()}
-const tf=$('#tf');if(tf)tf.addEventListener('input',()=>{const v=tf.value.toLowerCase().trim();$$('.tm').forEach(a=>a.hidden=!!v&&!a.textContent.toLowerCase().includes(v));$$('.tm').forEach(a=>a.style.display=a.hidden?'none':'');$$('.al').forEach(h=>h.style.display=v?'none':'')});
+const tf=$('#tf');if(tf){const no=document.createElement('p');no.className='cntr';no.setAttribute('role','status');no.hidden=true;no.textContent=T.none;tf.after(no);const F=s=>s.toLowerCase().normalize('NFD').replace(/([a-z])[\u0300-\u036f]+/g,'$1').normalize('NFC').replace(/[-–—\u2011]/g,' ').replace(/[∗⋆]/g,'*').trim();$$('.tm').forEach(a=>a.dataset.k=F($('div',a).textContent));tf.addEventListener('input',()=>{const v=F(tf.value),w=v.split(/\s+/).filter(Boolean);$$('.tm').forEach(a=>a.hidden=!w.every(y=>a.dataset.k.includes(y)));no.hidden=$$('.tm').some(a=>!a.hidden);$$('.tm').forEach(a=>a.style.display=a.hidden?'none':'');$$('.al').forEach(h=>h.style.display=v?'none':'')})}
 /* ---- автор (variables.js) и проверка за нова версия ---- */
 const A=window.MSQF_AUTHOR||{};if(A.name)$$('[data-author]').forEach(x=>{x.innerHTML='';x.append(T.author);const y=document.createElement(A.site?'a':'span');y.textContent=(EN&&A.name_en||A.name).replace(/-/g,'\u2011');if(A.site){y.href=A.site;y.rel='author noopener'}x.append(y);x.hidden=false});
 let last=0;async function upd(){if(!/^https?:$/.test(location.protocol)||Date.now()-last<20000)return;last=Date.now();try{const r=await fetch('build.json?_='+Date.now().toString(36),{cache:'no-store'});if(!r.ok)return;const b=(await r.json()).build,c=$('meta[name=site-build]').content;const u=new URL(location.href);if(b&&b!==c&&u.searchParams.get('v')!==b){u.searchParams.set('v',b);location.replace(u.href)}}catch(_){}}

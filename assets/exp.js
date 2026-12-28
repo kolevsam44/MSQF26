@@ -12,7 +12,7 @@ function set(v){ex=v;LS.s('expo',v);apply()}
 /* същото място в другото изложение: първият видим абзац (или формула), иначе разделът, в който сме */
 function other(){const M=window.MSQF_TMAP;if(!M)return'index.html';
  const top=scrollY<220,c=[];
- if(!top){const p=$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>200);if(p)c.push(p.id);
+ if(!top){const b=document.querySelector('.bar').getBoundingClientRect().bottom+20,p=$$('main p[id],main .eq[id]').find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>b);if(p)c.push(p.id);
   let s=null;$$('main section[id^="sec-"]').forEach(x=>{if(x.getBoundingClientRect().top<140)s=x});for(;s;s=s.parentElement.closest('section[id^="sec-"]'))c.push(s.id)}
  if(lec){const m=M[lec]||{};if(top){const f=$$('main section[id^="sec-"],main p[id]').map(x=>m[x.id]).find(Boolean);return f?'t'+f[0]+'.html':'index.html'}
   for(const k of c)if(m[k])return't'+m[k][0]+'.html#'+m[k][1];return'index.html'}
