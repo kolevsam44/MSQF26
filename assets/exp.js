@@ -14,16 +14,14 @@ function other(o=M.spot()){const T=window.MSQF_TMAP,home=['index'];if(!T)return 
  else{const R={};for(const l in T)for(const k in T[l]){const v=T[l][k];if(String(v[0])===part&&!(v[1] in R))R[v[1]]=[l,k]}F=k=>R[k]}
  if(top){const f=$$('main section[id^="sec-"],main p[id]').map(x=>F(x.id)).find(Boolean);return f?[f[0]]:home}
  for(const[k,p]of c){const f=F(k);if(f)return[f[0],{...p,i:f[1]}]}return home}
-function go(v,w){const[p,o]=other(w);LS.s('expo',v);const ok=o&&M.pass(p,o);location.href=p+'.html'+(o&&!ok?'#'+o.i:'')}
+/* отвореното меню за търсене се отваря и в другото изложение, със същата дума */
+function go(v){const[p,o]=other(),s=M.sps(1),a=o||s.sp?{...(o||{y:0}),...s}:null;LS.s('expo',v);const ok=a&&M.pass(p,a);location.href=p+'.html'+(o&&!ok?'#'+o.i:'')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-expo]');if(!t)return;M.shut();const v=t.dataset.expo;if(v===ex)return;
  if(here){go(v);return}
- const a=id('tf')&&M.spot();set(v);if(id('q')){location.reload();return}if(a){M.put(a);return}   // понятия: остава същото понятие
+ const a=id('tf')&&M.spot();set(v);M.again();if(id('q')){location.reload();return}if(a){M.put(a);return}   // понятия: остава същото понятие
  const m=$$('main').find(x=>x.offsetParent),d=m?m.getBoundingClientRect().top-M.line():0;if(d<0)scrollBy(0,d-6)});
 addEventListener('hashchange',()=>{if(hs()&&!here&&ex!=='them'){set('them');M.hold({i:location.hash.slice(1),d:4})}});
 if(!here&&hs()&&ex!=='them')set('them');else apply();
 /* връщане от друга страница (кеш на браузъра): изложението е това на страницата */
-/* ако изложението е сменено в търсенето, то след скриването му се отваря същото място в избраното изложение */
-const want=()=>{try{const v=sessionStorage.getItem('msqf26.sx');sessionStorage.removeItem('msqf26.sx');return v}catch(_){return null}};
-addEventListener('pageshow',e=>{const w=want();if(here&&w&&w!==here){go(w,e.persisted?undefined:M.at||undefined);return}
- if(here&&LS.g('expo')!==here){LS.s('expo',here)}else if(!here){const v=LS.g('expo')==='them'?'them':'lec';if(v!==ex){ex=v;apply()}}});
+addEventListener('pageshow',()=>{if(here&&LS.g('expo')!==here){LS.s('expo',here)}else if(!here){const v=LS.g('expo')==='them'?'them':'lec';if(v!==ex){ex=v;apply();M.again()}}});
 })();
