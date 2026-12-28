@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,h2,h3')
  if(t.dataset.go){t.dataset.go==='f'?hi<hm&&history.forward():hi>0?history.back():scrollTo(0,0);return}
  if(t.dataset.all!==undefined){all(t.dataset.all==='1');return}
  if(t.matches('.pm')){fold(t.closest('.s1,.s2,.ti'));return}
- if(t.matches('.sr')&&sb){e.preventDefault();sb.focus();scrollTo(0,0);return}
+ if(t.matches('.sr')&&sb){e.preventDefault();hide();return}
  if(out&&(t.matches('main h2,main h3')||t.matches('main .hn'))&&t.closest('.s1')){const h=t.closest('h2,h3');if(h&&h.parentNode.matches('.s1,.s2')){e.preventDefault();fold(h.parentNode);return}}
  if(t.matches('.fn a')){e.preventDefault();note(t.getAttribute('href').slice(1));return}
  if(t.matches('.fnp .x')){$('.fnp').hidden=true;return}
@@ -61,6 +61,13 @@ function hist(load){const s=history.state,p=SS.g('hi'),r=SS.g('hr');hi=+(p||0);h
  SS.d('hr');SS.s('hi',hi);SS.s('hm',hm=Math.max(hi,hm));$$('[data-go=f]').forEach(b=>b.disabled=hi>=hm)}
 addEventListener('popstate',()=>hist());addEventListener('hashchange',()=>hist());
 const sb=$('#q');
+/* ---- лупата: първото натискане отваря търсенето, второто го скрива и връща текста на същото място (указание от 28.12.2026 г., 13:40) ----
+   from: откъде е отворено търсенето – страница, език, номер на мястото в “назад” и мястото на екрана; пази се в историята на прозореца и при смяна на езика */
+let from=null;
+function came(){if(!sb)return;try{from=history.state&&history.state.so||JSON.parse(SS.g('so'))}catch(_){}if(from){SS.s('so',JSON.stringify(from));try{history.replaceState({...history.state,so:from},'')}catch(_){}}}
+function hide(){if(!from){location.href='index.html';return}const k=/^t\d/.test(from.p)?'them':/^l\d/.test(from.p)?'lec':0,x=LS.g('expo')==='them'?'them':'lec';if(k&&k!==x)SS.s('sx',x);
+ pass(from.p,from.o);if(from.en===EN&&from.n<hi)history.go(from.n-hi);else location.href=from.p+'.html'}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||sb||e.ctrlKey||e.metaKey||e.shiftKey||base(a)!=='search.html')return;SS.s('so',JSON.stringify({p:PAGE||'index',en:EN,n:hi,o:{...spot(),...list()}}))},true);
 /* ---- език: на другия език се показва същото, което е на екрана – същото място, същите отворени точки, същият изглед и изложение ---- */
 const base=a=>a.getAttribute('href').split(/[?#]/)[0],lang=e=>e.target.closest&&e.target.closest('a[data-lang]'),
  list=()=>{const q=sb||tf;if(!q||!q.value.trim())return{};return{q:q.value,l:$$(sb?'.res':'.tm').filter(a=>!a.hidden).map(a=>a.dataset.i)}};
@@ -166,9 +173,9 @@ const A=window.MSQF_AUTHOR||{};if(A.name)$$('[data-author]').forEach(x=>{x.inner
 let last=0;async function upd(){if(!/^https?:$/.test(location.protocol)||Date.now()-last<20000)return;last=Date.now();try{const r=await fetch('build.json?_='+Date.now().toString(36),{cache:'no-store'});if(!r.ok)return;const b=(await r.json()).build,c=$('meta[name=site-build]').content;const u=new URL(location.href);if(b&&b!==c&&u.searchParams.get('v')!==b){u.searchParams.set('v',b);pass(PAGE,spot());SS.s('hr','1');location.replace(u.href)}}catch(_){}}
 addEventListener('pageshow',upd);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upd()});
 /* връщане от друга страница (кеш на браузъра): изгледът е последният избран */
-addEventListener('pageshow',e=>{if(!e.persisted)return;for(const k of['theme','fs','mode'])st[k]=k==='fs'?+(LS.g(k)||17):LS.g(k)||st[k];st.ed=!EN&&LS.g('ed')==='1';hist();apply()});
+addEventListener('pageshow',e=>{if(!e.persisted)return;SS.d('at');for(const k of['theme','fs','mode'])st[k]=k==='fs'?+(LS.g(k)||17):LS.g(k)||st[k];st.ed=!EN&&LS.g('ed')==='1';hist();apply()});
 addEventListener('hashchange',()=>{const i=decodeURIComponent(location.hash.slice(1));reveal(i);if(i&&B.classList.contains('outline'))put({i,d:4})});
-(OP[PAGE]||[]).forEach(i=>{const x=document.getElementById(i);x&&x.matches('.s1,.s2')&&x.classList.add('open')});hist(true);apply();
+(OP[PAGE]||[]).forEach(i=>{const x=document.getElementById(i);x&&x.matches('.s1,.s2')&&x.classList.add('open')});hist(true);came();apply();
 if(at){if(at.o)reveal(at.i);hold(at)}else if(location.hash){const i=decodeURIComponent(location.hash.slice(1));reveal(i);if(i!=='top')hold({i,d:4})}
-window.MSQF={IT,cut,lay,tex:()=>tex(blocks),pending:()=>blocks.filter(b=>!done.has(b)).length,spot,put,hold,pass,reveal,shut,line,points,where:()=>{wl=null;where()}};
+window.MSQF={at,IT,cut,lay,tex:()=>tex(blocks),pending:()=>blocks.filter(b=>!done.has(b)).length,spot,put,hold,pass,reveal,shut,line,points,where:()=>{wl=null;where()}};
 })();
