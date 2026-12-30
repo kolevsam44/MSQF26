@@ -1,13 +1,6 @@
-/* MSQF26, експериментална версия: избор на изложение (по изнесени лекции / по теми) и начална страница – съдържание с точки */
+/* MSQF26: избор на изложение (по изнесени лекции / по теми) и двата бутона за него */
 body:not(.them) .by-them,body.them .by-lec{display:none!important}
 /* двата бутона на началната страница: със същата малка височина като лентата */
 .expo{margin:0 0 .5rem}.expo .seg button{font-size:.84rem}@media(max-width:620px){.expo .seg button{font-size:.76rem;padding:0 .3rem}}
-/* начална страница: всяка лекция (част) е точка; “пълен текст” – всичко е отворено, “по точки” – с [+] и [−] отпред */
-.idx .s1{background:var(--card);border:1px solid var(--line);border-radius:.72rem;box-shadow:var(--sh0);padding:.85rem .9rem .8rem;margin:0 0 .62rem}.idx h2,.idx h3{display:flex;gap:.6rem;align-items:baseline;margin:0;font:700 1.13em/1.27 var(--tx)}.idx h3{font:600 .94rem/1.33 var(--ui)}.idx .tt{flex:1;min-width:0}.idx .tt a{color:inherit;text-decoration:none}.idx .tt a:hover{color:var(--ac)}.idx .tt small{display:block;font:400 .78rem/1.4 var(--ui);color:var(--mut);margin-top:.1rem}.idx .hn{flex:none;min-width:1.9rem;color:var(--ac);font-weight:700}.idx .s2{border-top:1px solid var(--line);padding:.5rem 0 .3rem}.idx .s2 .hn{min-width:1.5rem}
-.idx .s{margin:.5rem 0 .4rem;font-style:italic;font-size:.97em}.idx .a{font-size:.95em;line-height:1.5;margin:.45rem 0 .6rem}.idx .btns{margin:.55rem 0 .5rem}.idx .toc a{font-weight:400;font-size:.9rem}.idx .s2 .toc{margin:.2rem 0 .2rem 1.6rem}.idx .toc .n{min-width:1.9rem}
-.outline .idx .s1{padding:0 .75rem;box-shadow:none}.outline .idx .s1.open{padding-bottom:.7rem}.outline .idx .s2{padding:0 .6rem;border:1px solid var(--line)}.outline .idx .pm{align-self:flex-start;margin-top:.05rem}.outline .idx h2,.outline .idx h3{font-family:var(--ui)}.outline .thi{display:none}@media(max-width:620px){.outline .idx .s1{padding:0 .4rem}.outline .idx .s2{padding:0 .36rem}.outline .idx .s2 .toc{margin-left:.3rem}.outline .idx .hn{min-width:1.35rem}}
-.thi{background:var(--card);border:1px solid var(--line);border-radius:.72rem;box-shadow:var(--sh0);padding:.85rem .9rem .5rem;margin:0 0 .62rem}.thi h2{font:700 1.13em/1.27 var(--tx);margin:0 0 .5rem}.thi p{font-size:.95em;line-height:1.5;margin:0 0 .5rem}.thi .thm{font:500 .8rem/1.45 var(--ui);color:var(--mut)}
-/* страници по теми: откъде е разделът (вижда се само при отбелязани редакторски бележки) */
-.card p.src{font:500 12.5px/1.3 var(--ui);color:var(--mut);margin:.2em 0 .5em;text-align:left;hyphens:manual}
 .tm>span.by-them a{white-space:nowrap}
 @media print{.expo{display:none!important}}
